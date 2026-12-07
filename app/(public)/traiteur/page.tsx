@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getLang } from '@/lib/server';
 import { getStore } from '@/lib/store';
-import { tx } from '@/lib/format';
+import { tx, TAX_NOTE } from '@/lib/format';
 import { CateringBuilder } from '@/components/CateringBuilder';
 
 export const metadata: Metadata = {
@@ -104,6 +104,7 @@ export default async function TraiteurPage() {
           </div>
 
           <div style={{ marginTop: 64 }}><CateringBuilder catalog={catalog} /></div>
+          <p className="tax-note" style={{ textAlign: 'center', marginTop: 18 }}>{tx(lang, TAX_NOTE.fr, TAX_NOTE.en)}</p>
         </div>
       </section>
 

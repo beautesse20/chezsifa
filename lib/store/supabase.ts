@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import menu from '@/data/menu.json';
-import type { Catalog, Category, CateringRequest, Order, Product, Promo, Settings } from '../types';
+import type { BizDoc, Catalog, Category, CateringRequest, Order, Product, Promo, Settings } from '../types';
+import { docPrefix, docTotals } from '../docs';
 import { normalizePhone, type Store } from './types';
 
 let client: SupabaseClient | null = null;
@@ -59,9 +60,17 @@ export const supabaseStore: Store = {
   },
   async updateProduct(id, patch) { check(await db().from('products').update(patch).eq('id', id)); },
   async uploadPhoto(productId, file) {
-    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const ext = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
     const path = `${productId}-${Date.now()}.${ext}`;
-    const up = await db().storage.from('photos').upload(path, file, { contentType: file.type || 'image/jpeg', upsert: true });
+    const body = Buffer.from(await file.arrayBuffer());
+    const send = () => db().storage.from('photos').upload(path, body, { contentType: file.type || 'image/jpeg', upsert: true, cacheControl: '31536000' });
+    let up = await send();
+    if (up.error && /bucket not found|not found/i.test(up.error.message)) {
+      // Le dossier de stockage n'existe pas encore : on le crée (lecture publique) puis on réessaie.
+      const mk = await db().storage.createBucket('photos', { public: true, fileSizeLimit: 5 * 1024 * 1024 });
+      if (mk.error && !/already exists/i.test(mk.error.message)) throw new Error(mk.error.message);
+      up = await send();
+    }
     if (up.error) throw new Error(up.error.message);
     const url = db().storage.from('photos').getPublicUrl(path).data.publicUrl;
     await this.updateProduct(productId, { photo: url });
@@ -110,5 +119,53 @@ export const supabaseStore: Store = {
   },
   async createCatering(r) { check(await db().from('catering_requests').insert(r)); },
   async listCatering() { return check(await db().from('catering_requests').select('*').order('created_at', { ascending: false }).limit(300)) as CateringRequest[]; },
-  async updateCateringStatus(id, status) { check(await db().from('catering_requests').update({ status }).eq('id', id)); }
+  async updateCateringStatus(id, status) { check(await db().from('catering_requests').update({ status }).eq('id', id)); },
+  async getCatering(id) {
+    const row = check(await db().from('catering_requests').select('*').eq('id', id).maybeSingle()) as Record<string, unknown> | null;
+    return row ? (row as unknown as CateringRequest) : null;
+  },
+  async listDocs() {
+    const rows = check(await db().from('documents').select('*').order('created_at', { ascending: false }).limit(500)) as Record<string, unknown>[];
+    return rows.map(toDoc);
+  },
+  async getDoc(id) {
+    const row = check(await db().from('documents').select('*').eq('id', id).maybeSingle()) as Record<string, unknown> | null;
+    return row ? toDoc(row) : null;
+  },
+  async createDoc(d) {
+    const prefix = docPrefix(d.kind);
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const last = check(await db().from('documents').select('number').like('number', prefix + '%').order('number', { ascending: false }).limit(1)) as { number: string }[];
+      const n = (last[0] ? Number(last[0].number.slice(prefix.length)) || 0 : 0) + 1 + attempt;
+      const number = prefix + String(n).padStart(3, '0');
+      const r = await db().from('documents').insert({ ...docRow(d), kind: d.kind, number, status: d.status, client_name: d.client_name }).select('*').single();
+      if (!r.error) return toDoc(r.data as Record<string, unknown>);
+      if (!/duplicate|unique/i.test(r.error.message)) throw new Error(r.error.message);
+    }
+    throw new Error('Numérotation impossible, réessayez.');
+  },
+  async updateDoc(id, patch) {
+    const cur = await supabaseStore.getDoc(id);
+    if (!cur) throw new Error('Document introuvable');
+    check(await db().from('documents').update(docRow({ ...cur, ...patch })).eq('id', id));
+  },
+  async deleteDoc(id) { check(await db().from('documents').delete().eq('id', id)); }
 };
+
+function toDoc(row: Record<string, unknown>): BizDoc {
+  const data = (row.data || {}) as Record<string, unknown>;
+  return { ...(data as unknown as BizDoc), id: row.id as string, kind: row.kind as BizDoc['kind'], number: row.number as string, status: row.status as BizDoc['status'],
+    client_name: (row.client_name as string) || '', created_at: row.created_at as string, updated_at: row.updated_at as string,
+    items: Array.isArray(data.items) ? (data.items as BizDoc['items']) : [] };
+}
+
+function docRow(d: Partial<BizDoc>) {
+  const { id, number, kind, status, client_name, created_at, updated_at, ...data } = d;
+  void id; void number; void kind; void created_at; void updated_at;
+  const row: Record<string, unknown> = { data, updated_at: new Date().toISOString() };
+  if (status) row.status = status;
+  if (client_name !== undefined) row.client_name = client_name;
+  if (d.items) row.total = docTotals({ items: d.items, discount: d.discount || 0, deposit: d.deposit || 0, paid: d.paid || 0 }).total;
+  return row;
+}
+

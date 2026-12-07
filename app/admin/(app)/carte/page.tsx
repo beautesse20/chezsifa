@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { getStore } from '@/lib/store';
-import { removePhotoAction, updateProductAction, uploadPhotoAction } from '../../actions';
+import { updateProductAction } from '../../actions';
+import { PhotoUpload } from './PhotoUpload';
 
 export default async function AdminCartePage({ searchParams }: { searchParams: Promise<{ cat?: string }> }) {
   const { cat } = await searchParams;
@@ -24,22 +25,7 @@ export default async function AdminCartePage({ searchParams }: { searchParams: P
                 const fid = 'f-' + p.id;
                 return (
                   <tr key={p.id} style={{ opacity: p.active === false ? 0.6 : 1 }}>
-                    <td style={{ width: 150 }}>
-                      {p.photo ? (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <img src={p.photo} alt="" style={{ width: 56, height: 56, objectFit: 'cover', borderRadius: 10 }} />
-                          <form action={removePhotoAction}><input type="hidden" name="id" value={p.id} /><button className="link-btn" type="submit">Retirer</button></form>
-                        </div>
-                      ) : null}
-                      <form action={uploadPhotoAction} style={{ marginTop: p.photo ? 6 : 0 }}>
-                        <input type="hidden" name="id" value={p.id} />
-                        <label style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, border: '1.5px dashed #C9B8A6', borderRadius: 10, padding: '6px 10px', fontSize: 12.5, fontWeight: 700, color: 'var(--rust-dark)', cursor: 'pointer' }}>
-                          {p.photo ? 'Changer' : '+ Photo'}
-                          <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" className="sr-only" />
-                        </label>
-                        <button type="submit" className="link-btn" style={{ marginLeft: 6 }}>Envoyer</button>
-                      </form>
-                    </td>
+                    <td style={{ width: 190 }}><PhotoUpload id={p.id} photo={p.photo ?? null} /></td>
                     <td><strong>{p.fr}</strong>{p.side ? <div className="muted" style={{ fontSize: 12 }}>+ 1 accompagnement</div> : null}<div className="muted" style={{ fontSize: 11.5 }}>{p.id}</div></td>
                     <td><input form={fid} name="r" className="pin" inputMode="decimal" defaultValue={p.r} aria-label={`Prix ${p.fr}`} /></td>
                     <td>{p.sizes === 'single' ? <span className="muted">—</span> : <input form={fid} name="l" className="pin" inputMode="decimal" defaultValue={p.l ?? ''} aria-label={`Prix Large ${p.fr}`} />}</td>
@@ -53,7 +39,7 @@ export default async function AdminCartePage({ searchParams }: { searchParams: P
           </table>
         </div>
       </div>
-      <p className="muted" style={{ fontSize: 13 }}>Photos : JPG, PNG ou WebP, 5 Mo maximum. Choisissez le fichier puis cliquez sur « Envoyer ». « Vedette » met le plat en avant sur l&apos;accueil.</p>
+      <p className="muted" style={{ fontSize: 13 }}>Photos : cliquez sur « Ajouter » et choisissez une photo (téléphone ou ordinateur) : elle est réduite et envoyée automatiquement. « Vedette » met le plat en avant sur l&apos;accueil.</p>
     </>
   );
 }

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import type { Catalog } from '@/lib/types';
-import { L, LD, tx } from '@/lib/format';
+import { L, LD, tx, TAX_NOTE } from '@/lib/format';
 import { useCart } from './Providers';
 import { ProductCard } from './ProductCard';
 
@@ -30,6 +30,7 @@ export function CarteView({ catalog }: { catalog: Catalog }) {
         <div>
           <span className="eyebrow">{tx(lang, 'La carte', 'The menu')}</span>
           <h1 className="h-lg">{tx(lang, 'Tout ce qui sort de nos casseroles', 'Everything from our pots')}</h1>
+          <p className="tax-note">{tx(lang, TAX_NOTE.fr, TAX_NOTE.en)}</p>
         </div>
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: '1.5px solid var(--line-2)', borderRadius: 999, padding: '6px 18px', minWidth: 280, flex: '0 1 340px' }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C7E72" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>

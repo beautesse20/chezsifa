@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { getStore } from '@/lib/store';
 import { getLang } from '@/lib/server';
 import { lineDetails, lineTitle, productMap } from '@/lib/pricing';
-import { longDate, money, shortDate, tx } from '@/lib/format';
+import { longDate, money, shortDate, tx, TAX_NOTE } from '@/lib/format';
 import type { OrderStatus } from '@/lib/types';
 import { AutoRefresh } from '@/components/Extras';
 
@@ -89,6 +89,7 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
             ))}
             {order.discount ? <div style={{ display: 'flex', justifyContent: 'space-between', padding: '8px 0', color: 'var(--green)', fontWeight: 700 }}><span>{tx(lang, 'Code ', 'Code ')}{order.promo_code}</span><span>−{money(order.discount, lang)}</span></div> : null}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 12 }}><strong>{tx(lang, 'Total estimé', 'Estimated total')}</strong><strong style={{ fontFamily: 'var(--serif)', fontSize: 28, color: 'var(--rust)' }}>{money(order.total, lang)}</strong></div>
+            <p className="tax-note" style={{ textAlign: 'right' }}>{tx(lang, TAX_NOTE.fr, TAX_NOTE.en)}</p>
           </div>
           <div style={{ background: 'var(--sand)', borderRadius: 22, padding: '20px 24px', display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
             <div style={{ flex: '1 1 200px' }}>

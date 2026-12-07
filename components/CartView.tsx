@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import type { Catalog } from '@/lib/types';
-import { longDate, money, round2, shortDate, tx } from '@/lib/format';
+import { longDate, money, round2, shortDate, tx, TAX_NOTE } from '@/lib/format';
 import { lineDetails, lineTitle, productMap, unitPrice, MAX_PACKS, MAX_QTY, PACK_SIZE } from '@/lib/pricing';
 import { useCart } from './Providers';
 import { LAST_KEY } from './Extras';
@@ -223,7 +223,7 @@ export function CartView({ catalog, today, first, phone, minHours }: { catalog: 
             <div className="total-row" style={{ marginTop: 10 }}><span>{tx(lang, 'TOTAL ESTIMÉ', 'ESTIMATED TOTAL')}</span><strong>{money(total, lang)}</strong></div>
             {err ? <p role="alert" style={{ color: 'var(--rust-dark)', fontWeight: 700, fontSize: 14, marginBottom: 12 }}>{err}</p> : null}
             <button type="button" className="btn btn-primary btn-block" disabled={busy} onClick={submit}>{busy ? tx(lang, 'Envoi…', 'Sending…') : tx(lang, 'Envoyer ma commande', 'Send my order')}</button>
-            <p className="hint" style={{ marginTop: 12, fontSize: 12.5, color: 'var(--muted)', textAlign: 'center' }}>{tx(lang, 'Avant taxes applicables. Vous recevez la confirmation et les infos de paiement Interac.', 'Before applicable taxes. You will receive the confirmation and Interac payment details.')}</p>
+            <p className="hint" style={{ marginTop: 12, fontSize: 12.5, color: 'var(--muted)', textAlign: 'center' }}>{tx(lang, TAX_NOTE.fr + ' Vous recevez la confirmation et les infos de paiement Interac.', TAX_NOTE.en + ' You will receive the confirmation and Interac payment details.')}</p>
           </div>
         </aside>
       </section>

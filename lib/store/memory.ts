@@ -1,5 +1,6 @@
 import menu from '@/data/menu.json';
-import type { Catalog, CateringRequest, Order, Product, Promo, Settings } from '../types';
+import type { BizDoc, Catalog, CateringRequest, Order, Product, Promo, Settings } from '../types';
+import { docPrefix } from '../docs';
 import { normalizePhone, type Store } from './types';
 
 /** Données en mémoire pour le développement local et la démo, sans Supabase. */
@@ -9,6 +10,7 @@ interface Mem {
   promos: Promo[];
   orders: Order[];
   catering: CateringRequest[];
+  docs: BizDoc[];
   seq: number;
 }
 
@@ -24,6 +26,7 @@ function init(): Mem {
     ],
     orders: [],
     catering: [],
+    docs: [],
     seq: 1000
   };
 }
@@ -78,5 +81,19 @@ export const memoryStore: Store = {
     mem().catering.unshift({ ...r, id: crypto.randomUUID(), created_at: new Date().toISOString(), status: 'nouvelle' });
   },
   async listCatering() { return [...mem().catering]; },
-  async updateCateringStatus(id, status) { const r = mem().catering.find((x) => x.id === id); if (r) r.status = status; }
+  async updateCateringStatus(id, status) { const r = mem().catering.find((x) => x.id === id); if (r) r.status = status; },
+  async getCatering(id) { const r = mem().catering.find((x) => x.id === id); return r ? { ...r } : null; },
+  async listDocs() { const m = mem(); m.docs ??= []; return m.docs.map((d) => structuredClone(d)).sort((a, b) => b.created_at.localeCompare(a.created_at)); },
+  async getDoc(id) { const d = (mem().docs ?? []).find((x) => x.id === id); return d ? structuredClone(d) : null; },
+  async createDoc(d) {
+    const m = mem(); m.docs ??= [];
+    const prefix = docPrefix(d.kind);
+    const n = m.docs.filter((x) => x.number.startsWith(prefix)).length + 1;
+    const now = new Date().toISOString();
+    const doc: BizDoc = { ...structuredClone(d), id: crypto.randomUUID(), number: prefix + String(n).padStart(3, '0'), created_at: now, updated_at: now };
+    m.docs.push(doc);
+    return structuredClone(doc);
+  },
+  async updateDoc(id, patch) { const d = (mem().docs ?? []).find((x) => x.id === id); if (d) Object.assign(d, structuredClone(patch), { updated_at: new Date().toISOString() }); },
+  async deleteDoc(id) { const m = mem(); m.docs = (m.docs ?? []).filter((x) => x.id !== id); }
 };

@@ -22,3 +22,6 @@ export function shortDate(iso: string, lang: Lang) {
   const d = new Date(iso + 'T12:00:00Z');
   return d.toLocaleDateString(lang === 'en' ? 'en-CA' : 'fr-CA', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 }
+
+/** Mention affichée partout où il y a des prix. */
+export const TAX_NOTE = { fr: 'Pour le moment, les taxes ne sont pas appliquées sur nos tarifs.', en: 'Taxes are not currently applied to our prices.' };

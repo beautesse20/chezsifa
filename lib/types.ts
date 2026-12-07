@@ -76,3 +76,17 @@ export interface Settings {
   banner_fr?: string;
   banner_en?: string;
 }
+
+/* ===== Devis & factures ===== */
+export type DocKind = 'quote' | 'invoice';
+export type DocStatus = 'draft' | 'sent' | 'accepted' | 'paid' | 'cancelled';
+export interface DocItem { name: string; desc: string; qty: number; unit: string; price: number }
+export interface BizDoc {
+  id: string; kind: DocKind; number: string; status: DocStatus; lang: Lang;
+  title: string; issue_date: string;
+  client_name: string; client_company: string; client_email: string; client_phone: string;
+  event_date: string; occasion: string; guests: number | null; service: string;
+  items: DocItem[]; discount: number; deposit: number; paid: number;
+  notes: string; terms: string;
+  source: string | null; created_at: string; updated_at: string;
+}

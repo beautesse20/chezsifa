@@ -16,10 +16,12 @@ export async function GET() {
   if (url && service) {
     try {
       const db = createClient(url.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/, ''), service.trim(), { auth: { persistSession: false } });
-      for (const t of ['settings', 'categories', 'products', 'promos', 'orders', 'catering_requests']) {
+      for (const t of ['settings', 'categories', 'products', 'promos', 'orders', 'catering_requests', 'documents']) {
         const r = await db.from(t).select('*', { count: 'exact', head: true });
         out['table ' + t] = r.error ? 'ERREUR : ' + r.error.message : `ok (${r.count ?? 0} lignes)`;
       }
+      const b = await db.storage.getBucket('photos');
+      out['stockage photos'] = b.error ? 'absent (créé automatiquement au premier envoi)' : b.data?.public ? 'ok' : 'ERREUR : le dossier photos n\'est pas public';
     } catch (e) {
       out.connexion = 'ERREUR : ' + (e as Error).message;
     }
