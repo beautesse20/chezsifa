@@ -9,6 +9,7 @@
     "seed:sql": "node scripts/gen-seed.mjs > supabase/seed.sql"
   },
   "dependencies": {
+    "@react-pdf/renderer": "4.3.0",
     "@supabase/ssr": "0.7.0",
     "@supabase/supabase-js": "2.119.0",
     "next": "15.5.29",

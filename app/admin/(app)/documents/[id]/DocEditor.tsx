@@ -58,7 +58,7 @@ export function DocEditor({ initial, menu }: { initial: BizDoc; menu: MenuCat[] 
     const w = window.open('about:blank', '_blank');
     start(async () => {
       const r = await saveDocAction(d.id, d as unknown as Record<string, unknown>);
-      if (r.ok) { setDirty(false); if (w) w.location.href = '/admin/print/' + d.id; else window.location.href = '/admin/print/' + d.id; }
+      if (r.ok) { setDirty(false); if (w) w.location.href = '/admin/pdf/' + d.id; else window.location.href = '/admin/pdf/' + d.id; }
       else { w?.close(); setMsg({ t: 'err', s: r.error || 'Erreur' }); }
     });
   }

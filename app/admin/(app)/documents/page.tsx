@@ -59,7 +59,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
                         <td><span className={'pill doc-st-' + d.status}>{DOC_STATUS[d.status]}</span></td>
                         <td style={{ whiteSpace: 'nowrap' }}>
                           <Link href={'/admin/documents/' + d.id} className="btn btn-outline btn-sm" style={{ marginRight: 6 }}>Modifier</Link>
-                          <a href={'/admin/print/' + d.id} target="_blank" rel="noopener" className="btn btn-dark btn-sm">PDF</a>
+                          <a href={'/admin/pdf/' + d.id} target="_blank" rel="noopener" className="btn btn-dark btn-sm">PDF</a>
                         </td>
                       </tr>
                     );
