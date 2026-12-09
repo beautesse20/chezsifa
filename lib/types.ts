@@ -87,6 +87,6 @@ export interface BizDoc {
   client_name: string; client_company: string; client_email: string; client_phone: string;
   event_date: string; occasion: string; guests: number | null; service: string;
   items: DocItem[]; discount: number; deposit: number; paid: number;
-  notes: string; terms: string;
+  notes: string; terms: string; budget?: number; bites_per_guest?: number;
   source: string | null; created_at: string; updated_at: string;
 }

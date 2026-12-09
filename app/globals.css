@@ -655,3 +655,13 @@ h1, h2, h3, h4 { font-weight: 600; letter-spacing: 0; }
 .pill.doc-st-cancelled { background: #F7E6E4; color: #8A2A20; }
 @media (max-width: 1100px) { .doc-ed-grid { grid-template-columns: 1fr; } .doc-ed-side { position: static; } }
 @media (max-width: 640px) { .doc-item-nums { grid-template-columns: 1fr 1fr; } .doc-ed-head { position: static; } }
+.doc-assist .assist-block { border-top: 1px solid #EFE5DA; padding-top: 12px; margin-top: 12px; }
+.doc-assist .assist-block p { font-size: 12px; margin: 6px 0 10px; line-height: 1.45; }
+.doc-assist .seg { display: flex; }
+.doc-assist .seg button { flex: 1; padding: 8px 6px; font-size: 12px; }
+.assist-gap { font-size: 13px; font-weight: 700; margin: 2px 0 0; text-align: right; }
+.assist-gap.ok { color: var(--green); }
+.assist-gap.over { color: #B3261E; }
+.assist-hint { background: #FBF4EA; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-top: 12px; line-height: 1.45; }
+.doc-assist .sum-row span { font-size: 13px; font-weight: 600; }
+.doc-assist .sum-row .input { width: 110px; }

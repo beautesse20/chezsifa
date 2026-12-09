@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import type { BizDoc, DocItem } from '@/lib/types';
 import { DOC_STATUS, defaultTerms, docTotals, lineTotal } from '@/lib/docs';
 import { money, round2 } from '@/lib/format';
+import { fitBudget, isFixed, suggestByGuests } from '@/lib/budget';
 import { convertDocAction, deleteDocAction, saveDocAction } from '../../../actions';
 
 type MenuItem = { id: string; fr: string; en: string; dfr: string; den: string; size: string; price: number };
@@ -21,6 +22,32 @@ export function DocEditor({ initial, menu }: { initial: BizDoc; menu: MenuCat[] 
   const fr = d.lang === 'fr';
   const quote = d.kind === 'quote';
   const firstRender = useRef(true);
+  const [mode, setMode] = useState<'qty' | 'price'>('qty');
+  const [undo, setUndo] = useState<DocItem[] | null>(null);
+  const [hint, setHint] = useState<string | null>(null);
+  const budget = Number(d.budget) || 0;
+  const bites = Number(d.bites_per_guest) || 7;
+  const gapMsg = (total: number) => {
+    if (!budget) return '';
+    const g = round2(budget - total);
+    return g === 0 ? 'Pile dans le budget ✓' : g > 0 ? `Reste ${money(g)} sous le budget` : `Dépasse le budget de ${money(-g)}`;
+  };
+  const applyItems = (items: DocItem[], label: string) => {
+    setUndo(d.items);
+    setD((x) => ({ ...x, items }));
+    const tot = round2(items.reduce((s2, it) => s2 + lineTotal(it), 0) - (Number(d.discount) || 0));
+    setHint(`${label} Nouveau total : ${money(tot)}${budget ? ' · ' + gapMsg(tot) : ''}.`);
+  };
+  function proposeByGuests() {
+    if (!d.guests) { setHint('Indiquez d\'abord le nombre d\'invités (section Client & événement).'); return; }
+    if (!d.items.some((it) => !isFixed(it))) { setHint('Ajoutez d\'abord les plats souhaités.'); return; }
+    applyItems(suggestByGuests(d.items, d.guests, bites), `Quantités proposées pour ${d.guests} invités.`);
+  }
+  function fit() {
+    if (!budget) { setHint('Indiquez d\'abord le budget du client.'); return; }
+    if (!d.items.some((it) => !isFixed(it) && it.qty > 0 && it.price > 0)) { setHint('Ajoutez des plats avec une quantité et un prix.'); return; }
+    applyItems(fitBudget(d.items, budget, Number(d.discount) || 0, mode, !!d.guests), mode === 'qty' ? 'Quantités ajustées (prix inchangés).' : 'Prix ajustés (quantités inchangées).');
+  }
 
   useEffect(() => { if (firstRender.current) { firstRender.current = false; return; } setDirty(true); setMsg(null); }, [d]);
   useEffect(() => {
@@ -195,6 +222,29 @@ export function DocEditor({ initial, menu }: { initial: BizDoc; menu: MenuCat[] 
               <div className="sum-row"><span>Solde au ramassage</span><strong>{money(t.afterDeposit)}</strong></div>
             )}
             <p className="muted" style={{ fontSize: 12, marginTop: 10 }}>Taxes non appliquées pour le moment.</p>
+          </div>
+
+          <div className="box doc-sec doc-assist">
+            <h2>Assistant budget</h2>
+            <label className="sum-row"><span>Budget du client ($)</span><input className="input" inputMode="decimal" value={d.budget || ''} placeholder="ex. 250" onChange={(e) => set('budget', numIn(e.target.value))} /></label>
+            {budget ? <p className={'assist-gap ' + (round2(budget - t.total) < 0 ? 'over' : 'ok')}>{gapMsg(t.total)}</p> : null}
+            <div className="assist-block">
+              <strong>1. Selon les invités</strong>
+              <p className="muted">Propose des quantités pour {d.guests || '…'} invités : 1 boisson et 1 brochette ou salade par personne, 1 plat principal par personne, et des bouchées réparties entre les plats.</p>
+              <label className="sum-row"><span>Bouchées par invité</span><input className="input" inputMode="numeric" value={bites} onChange={(e) => set('bites_per_guest', Math.max(1, Math.round(numIn(e.target.value))) || 7)} /></label>
+              <button type="button" className="btn btn-dark btn-sm btn-block" onClick={proposeByGuests}>Proposer les quantités</button>
+            </div>
+            <div className="assist-block">
+              <strong>2. Ajuster au budget</strong>
+              <div className="seg" style={{ marginTop: 6 }}>
+                <button type="button" className={mode === 'qty' ? 'on' : ''} onClick={() => setMode('qty')}>Changer les quantités</button>
+                <button type="button" className={mode === 'price' ? 'on' : ''} onClick={() => setMode('price')}>Changer les prix</button>
+              </div>
+              <p className="muted">Les frais fixes (préparation, présentation…) ne bougent pas. En mode quantités, les boissons restent à 1 par invité et les quantités sont arrondies proprement.</p>
+              <button type="button" className="btn btn-primary btn-sm btn-block" onClick={fit}>Ajuster au budget</button>
+            </div>
+            {hint ? <p className="assist-hint" role="status">{hint}</p> : null}
+            {undo ? <button type="button" className="link-btn" onClick={() => { setD((x) => ({ ...x, items: undo })); setUndo(null); setHint('Modification annulée.'); }}>↺ Annuler la dernière proposition</button> : null}
           </div>
 
           <div className="box doc-sec">

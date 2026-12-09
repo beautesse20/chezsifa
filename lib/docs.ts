@@ -51,7 +51,8 @@ export function sanitizeDoc(raw: Record<string, unknown>): Omit<BizDoc, 'id' | '
     event_date: /^\d{4}-\d{2}-\d{2}$/.test(str('event_date')) ? str('event_date') : '', occasion: str('occasion', 120),
     guests: Number.isFinite(g) && g > 0 ? Math.round(g) : null, service: str('service', 160),
     items, discount: num(raw.discount), deposit: num(raw.deposit), paid: num(raw.paid),
-    notes: str('notes', 2000), terms: str('terms', 3000)
+    notes: str('notes', 2000), terms: str('terms', 3000),
+    budget: num(raw.budget), bites_per_guest: Math.min(30, Math.max(1, Math.round(num(raw.bites_per_guest)) || 7))
   };
 }
 
